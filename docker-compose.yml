@@ -1,0 +1,41 @@
+version: "3.1"
+services:
+  postgresdb:
+    image: postgres
+    container_name: "postgresdb"
+    ports:
+      - 5432:5432
+    volumes:
+      - postgresdb:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: knowledge
+
+  mongodb:
+    image: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb:/data/db
+
+  admin:
+    image: adminer
+    restart: always
+    depends_on:
+      - postgresdb
+    ports:
+      - 8090:8080
+
+  mongoclient:
+    image: mongoclient/mongoclient:latest
+    container_name: mongo
+    hostname: mongoclient
+    depends_on:
+      - mongodb
+    ports:
+      - 3300:3000
+
+volumes:
+  postgresdb:
+  mongodb:
