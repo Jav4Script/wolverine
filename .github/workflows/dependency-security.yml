@@ -24,7 +24,7 @@ jobs:
         run: yarn install --non-interactive
 
       - name: Verify patched Mongoose version
-        run: node -e "const v=require('mongoose/package.json').version; console.log('mongoose', v); if (v !== '6.13.14') process.exit(1)"
+        run: node -e "const v=require('mongoose/package.json').version; console.log('mongoose', v); if (v !== '9.13.4') process.exit(1)"
 
       - name: Validate JavaScript syntax
         run: |
