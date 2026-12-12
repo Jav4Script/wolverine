@@ -1,0 +1,48 @@
+name: Dependency security validation
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies and refresh lockfile
+        run: yarn install --non-interactive
+
+      - name: Verify patched Mongoose version
+        run: node -e "const v=require('mongoose/package.json').version; console.log('mongoose', v); if (v !== '6.13.14') process.exit(1)"
+
+      - name: Validate JavaScript syntax
+        run: |
+          for file in index.js knexfile.js $(find api config schedule -type f -name '*.js'); do
+            node --check "$file"
+          done
+
+      - name: Dependency audit
+        run: |
+          yarn audit --json > yarn-audit.json || true
+          node -e "const fs=require('fs'); const rows=fs.readFileSync('yarn-audit.json','utf8').split(/\\r?\\n/).filter(Boolean).flatMap(s=>{try{return [JSON.parse(s)]}catch{return []}}); const summary=rows.find(x=>x.type==='auditSummary')?.data?.vulnerabilities || {}; console.log('Audit summary:', summary); const critical=rows.filter(x=>x.type==='auditAdvisory' && x.data?.advisory?.severity==='critical'); console.log('Critical advisories:', critical.length); if (critical.length) process.exit(1)"
+
+      - name: Upload audit and regenerated lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: |
+            yarn.lock
+            yarn-audit.json
+          if-no-files-found: warn
