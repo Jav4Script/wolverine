@@ -29,6 +29,9 @@ jobs:
       - name: Verify patched Knex version
         run: node -e "const v=require('knex/package.json').version; console.log('knex', v); if (v !== '2.5.1') process.exit(1)"
 
+      - name: Verify patched PM2 version
+        run: node -e "const v=require('pm2/package.json').version; console.log('pm2', v); if (v !== '7.1.4') process.exit(1)"
+
       - name: Validate JavaScript syntax
         run: |
           for file in index.js knexfile.js $(find api config schedule -type f -name '*.js'); do
