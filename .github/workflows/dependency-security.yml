@@ -26,6 +26,9 @@ jobs:
       - name: Verify patched Mongoose version
         run: node -e "const v=require('mongoose/package.json').version; console.log('mongoose', v); if (v !== '9.13.4') process.exit(1)"
 
+      - name: Verify patched Knex version
+        run: node -e "const v=require('knex/package.json').version; console.log('knex', v); if (v !== '2.5.1') process.exit(1)"
+
       - name: Validate JavaScript syntax
         run: |
           for file in index.js knexfile.js $(find api config schedule -type f -name '*.js'); do
